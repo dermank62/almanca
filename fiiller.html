@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1420">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Düzensiz Fiiller">
+<title>Düzensiz Fiiller — Präsens · Präteritum · Perfekt</title>
+<style>
+:root{
+  --bg:#0f1420; --panel:#1a2132; --panel2:#222b40; --line:#2e3850;
+  --txt:#e8ecf5; --dim:#97a2bb; --accent:#6ea8fe;
+  --good:#45c88a; --bad:#ef6a6a; --warn:#e3b341; --inf:#f0b86e;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);
+  font:16px/1.45 "Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:900px;margin:0 auto;
+  padding:calc(20px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right))
+          calc(80px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left))}
+h1{font-size:21px;margin:0 0 4px}
+.sub{color:var(--dim);font-size:14px;margin-bottom:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+label{display:block;font-size:13px;color:var(--dim);margin-bottom:6px}
+select,button,input{font:inherit;color:var(--txt);background:var(--panel2);
+  border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+button{cursor:pointer;transition:.15s}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);color:#0f1420;font-weight:700;border-color:transparent}
+button.primary:hover{filter:brightness(1.08)}
+button:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.row > div{min-width:0;max-width:100%}
+select{max-width:100%}
+#page{width:100%;max-width:420px;text-overflow:ellipsis}
+.bar{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:12px;font-size:14px;color:var(--dim)}
+.bar b{color:var(--txt);font-size:16px}
+.prog{height:6px;background:var(--panel2);border-radius:99px;overflow:hidden;margin-bottom:18px}
+.prog > i{display:block;height:100%;background:var(--accent);width:0;transition:.3s}
+.verb{border-bottom:1px solid var(--line);padding:14px 0}
+.verb:last-child{border-bottom:0;padding-bottom:0}
+.vhead{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:10px}
+.vno{color:var(--dim);font-size:13px;min-width:22px}
+.vinf{color:var(--inf);font-weight:700;font-size:17px}
+.vtr{color:var(--dim);font-size:14px}
+.fields{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.f label{font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.f input{width:100%}
+input.ok{border-color:var(--good);background:#16352a}
+input.no{border-color:var(--bad);background:#3a1f22}
+input.warn{border-color:var(--warn);background:#36301a}
+.fix{font-size:13px;margin-top:5px;color:var(--bad)}
+.fix.warn{color:var(--warn)}
+.sticky{position:sticky;bottom:0;background:linear-gradient(180deg,transparent,var(--bg) 28%);
+  padding:14px 0 calc(8px + env(safe-area-inset-bottom));margin-top:4px}
+.hidden{display:none}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+th,td{padding:7px 8px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--dim);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em;border-top:0}
+td.i{color:var(--inf)} td.g{color:var(--good)} td.b{color:var(--bad)}
+.big{font-size:34px;font-weight:700;margin:4px 0}
+.keys{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.keys button{padding:7px 12px;font-size:15px}
+@media(max-width:620px){
+  .wrap{padding-left:10px;padding-right:10px}
+  h1{font-size:18px}
+  .card{padding:12px;border-radius:12px}
+  .fields{grid-template-columns:1fr;gap:8px}
+  .vinf{font-size:16px}
+  table{font-size:13px} th,td{padding:6px 5px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Düzensiz Fiiller</h1>
+  <div class="sub" id="intro">Çalışmak istediğin sayfayı seç. Infinitiv ve anlamı verilir — Präsens, Präteritum ve Perfekt'i sen yazarsın.</div>
+
+  <div id="jsoff" style="background:#3a1f22;border:1px solid #ef6a6a;border-radius:12px;
+  padding:14px;margin-bottom:16px;font-size:14px;line-height:1.5">
+  <b>Liste boş mu?</b> Bu sayfa JavaScript ile çalışıyor ve şu an çalışmadı.<br>
+  iPhone'da dosyayı Dosyalar/Mail önizlemesinde açtıysan böyle olur:
+  paylaş simgesine dokunup <b>Safari'de aç</b> de. Safari'de hâlâ boşsa
+  Ayarlar &gt; Safari &gt; Gelişmiş &gt; <b>JavaScript</b> açık olmalı.
+</div>
+  <!-- SETUP -->
+  <div id="setup" class="card">
+    <div class="row">
+      <div style="flex:1 1 280px">
+        <label for="page">Sayfa</label>
+        <select id="page"></select>
+      </div>
+      <div>
+        <label for="per">Bir seferde</label>
+        <select id="per"><option>6</option><option selected>8</option><option>10</option><option value="0">Sayfanın tamamı</option></select>
+      </div>
+      <div>
+        <label for="ord">Sıra</label>
+        <select id="ord">
+          <option value="abc" selected>Tablodaki sıra</option>
+          <option value="rnd">Karışık</option>
+        </select>
+      </div>
+      <div><button class="primary" id="start">Başla</button></div>
+    </div>
+    <div id="stats" class="sub" style="margin:16px 0 0"></div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quiz" class="hidden">
+    <div class="bar">
+      <span id="where">Sayfa <b id="pno">1</b> · Bölüm <b id="bno">1</b>/<b id="bT">1</b></span>
+      <span>Doğru <b id="sc">0</b>/<b id="scT">0</b></span>
+      <span style="margin-left:auto"><button id="quit">Bitir</button></span>
+    </div>
+    <div class="prog"><i id="pbar"></i></div>
+    <div class="card" id="list"></div>
+    <div class="sticky row">
+      <button class="primary" id="check">Sayfayı kontrol et</button>
+      <button id="next" class="hidden">Sonraki sayfa →</button>
+      <span id="pageMsg" class="sub" style="margin:0"></span>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="result" class="card hidden">
+    <div class="sub">Bitti</div>
+    <div class="big" id="score"></div>
+    <div class="sub" id="resSub"></div>
+    <div class="row" style="margin:16px 0">
+      <button class="primary" id="again">Aynı sayfayı tekrar</button>
+      <button id="retry" class="hidden">Yanlışları tekrar çöz</button>
+      <button id="back">Başka sayfa</button>
+    </div>
+    <div id="wrongBox"></div>
+  </div>
+</div>
+
+<script>
+
+var _off=document.getElementById('jsoff'); if(_off) _off.remove();
+const VERBS = [{"tr": "bildirmek, beyan etmek", "inf": "angeben", "praes": "gibt an", "praet": "gab an", "perf": "hat angegeben", "page": 1}, {"tr": "bırakmak, vazgeçmek", "inf": "aufgeben", "praes": "gibt auf", "praet": "gab auf", "perf": "hat aufgegeben", "page": 1}, {"tr": "ayağa kalkmak", "inf": "aufstehen", "praes": "steht auf", "praet": "stand auf", "perf": "ist aufgestanden", "page": 1}, {"tr": "büyümek", "inf": "aufwachsen", "praes": "wächst auf", "praet": "wuchs auf", "perf": "ist aufgewachsen", "page": 1}, {"tr": "geçinmek, anlaşmak", "inf": "auskommen", "praes": "kommt aus", "praet": "kam aus", "perf": "ist ausgekommen", "page": 1}, {"tr": "uykusunu almak", "inf": "ausschlafen", "praes": "schläft aus", "praet": "schlief aus", "perf": "hat ausgeschlafen", "page": 1}, {"tr": "nesli tükenmek", "inf": "aussterben", "praes": "stirbt aus", "praet": "starb aus", "perf": "ist ausgestorben", "page": 1}, {"tr": "taşınmak, kıyafetini çıkarmak", "inf": "ausziehen", "praes": "zieht aus", "praet": "zog aus", "perf": "hat/ist ausgezogen", "page": 1}, {"tr": "fırında pişirmek", "inf": "backen", "praes": "bäckt/backt", "praet": "backte", "perf": "hat gebacken", "page": 1}, {"tr": "emretmek", "inf": "befehlen", "praes": "befiehlt", "praet": "befahl", "perf": "hat befohlen", "page": 1}, {"tr": "bulunmak", "inf": "sich befinden", "praes": "befindet sich", "praet": "befand sich", "perf": "hat sich befunden", "page": 1}, {"tr": "başlamak", "inf": "beginnen", "praes": "beginnt", "praet": "begann", "perf": "hat begonnen", "page": 1}, {"tr": "kavramak, anlamak", "inf": "begreifen", "praes": "begreift", "praet": "begriff", "perf": "hat begriffen", "page": 1}, {"tr": "tutmak, saklamak", "inf": "behalten", "praes": "behält", "praet": "behielt", "perf": "hat behalten", "page": 1}, {"tr": "öğretmek", "inf": "beibringen", "praes": "bringt bei", "praet": "brachte bei", "perf": "hat beigebracht", "page": 1}, {"tr": "ısırmak", "inf": "beissen", "praes": "beisst", "praet": "biss", "perf": "hat gebissen", "page": 1}, {"tr": "almak", "inf": "bekommen", "praes": "bekommt", "praet": "bekam", "perf": "hat bekommen", "page": 1}, {"tr": "başarmak, geçmek (sınavı vb.)", "inf": "bestehen", "praes": "besteht", "praet": "bestand", "perf": "hat bestanden", "page": 1}, {"tr": "binmek (dağa, araca)", "inf": "besteigen", "praes": "besteigt", "praet": "bestieg", "perf": "hat bestiegen", "page": 1}, {"tr": "bir yüzeye bir şey sürmek, kaplamak", "inf": "bestreichen", "praes": "bestreicht", "praet": "bestrich", "perf": "hat bestrichen", "page": 2}, {"tr": "işletmek, faaliyette bulunmak, uğraşmak", "inf": "betreiben", "praes": "betreibt", "praet": "betrieb", "perf": "hat betrieben", "page": 2}, {"tr": "aldatmak, kandırmak", "inf": "betrügen", "praes": "betrügt", "praet": "betrog", "perf": "hat betrogen", "page": 2}, {"tr": "yerleşmek, edinmek", "inf": "beziehen", "praes": "bezieht", "praet": "bezog", "perf": "hat bezogen", "page": 2}, {"tr": "bükmek", "inf": "biegen", "praes": "biegt", "praet": "bog", "perf": "hat gebogen", "page": 2}, {"tr": "teklif etmek, sunmak", "inf": "bieten", "praes": "bietet", "praet": "bot", "perf": "hat geboten", "page": 2}, {"tr": "bağlamak", "inf": "binden", "praes": "bindet", "praet": "band", "perf": "hat gebunden", "page": 2}, {"tr": "rica etmek", "inf": "bitten", "praes": "bittet", "praet": "bat", "perf": "hat gebeten", "page": 2}, {"tr": "kalmak", "inf": "bleiben", "praes": "bleibt", "praet": "blieb", "perf": "ist geblieben", "page": 2}, {"tr": "kızartmak", "inf": "braten", "praes": "brät", "praet": "briet", "perf": "hat gebraten", "page": 2}, {"tr": "kırmak", "inf": "brechen", "praes": "bricht", "praet": "brach", "perf": "hat gebrochen", "page": 2}, {"tr": "yanmak", "inf": "brennen", "praes": "brennt", "praet": "brannte", "perf": "hat gebrannt", "page": 2}, {"tr": "getirmek", "inf": "bringen", "praes": "bringt", "praet": "brachte", "perf": "hat gebracht", "page": 2}, {"tr": "düşünmek", "inf": "denken", "praes": "denkt", "praet": "dachte", "perf": "hat gedacht", "page": 2}, {"tr": "izin", "inf": "dürfen", "praes": "darf", "praet": "durfte", "perf": "hat dürfen/gedurft", "page": 2}, {"tr": "kazandırmak, sunmak", "inf": "einbringen", "praes": "bringt ein", "praet": "brachte ein", "perf": "hat eingebracht", "page": 2}, {"tr": "zorla girmek", "inf": "eindringen", "praes": "dringt ein", "praet": "drang ein", "perf": "ist eingedrungen", "page": 2}, {"tr": "aklına gelmek", "inf": "einfallen", "praes": "fällt ein", "praet": "fiel ein", "perf": "ist eingefallen", "page": 2}, {"tr": "itiraf etmek", "inf": "sich eingestehen", "praes": "gesteht sich ein", "praet": "gestand sich ein", "perf": "hat sich eingestanden", "page": 2}, {"tr": "davet etmek", "inf": "einladen", "praes": "lädt ein", "praet": "lud ein", "perf": "hat eingeladen", "page": 3}, {"tr": "uyuyakalmak", "inf": "einschlafen", "praes": "schläft ein", "praet": "schlief ein", "perf": "ist eingeschlafen", "page": 3}, {"tr": "içine atmak", "inf": "einwerfen", "praes": "wirft ein", "praet": "warf ein", "perf": "hat eingeworfen", "page": 3}, {"tr": "taşınmak (eve)", "inf": "einziehen", "praes": "zieht ein", "praet": "zog ein", "perf": "hat/ist eingezogen", "page": 3}, {"tr": "almak, karşılamak", "inf": "empfangen", "praes": "empfängt", "praet": "empfing", "perf": "hat empfangen", "page": 3}, {"tr": "tavsiye etmek", "inf": "empfehlen", "praes": "empfiehlt", "praet": "empfahl", "perf": "hat empfohlen", "page": 3}, {"tr": "hissetmek", "inf": "empfinden", "praes": "empfindet", "praet": "empfand", "perf": "hat empfunden", "page": 3}, {"tr": "kaçmak", "inf": "entfliehen", "praes": "entflieht", "praet": "entfloh", "perf": "ist entflohen", "page": 3}, {"tr": "serbest bırakmak, işten çıkarmak", "inf": "entlassen", "praes": "entlässt", "praet": "entliess", "perf": "hat entlassen", "page": 3}, {"tr": "karar vermek", "inf": "entscheiden", "praes": "entscheidet", "praet": "entschied", "perf": "hat entschieden", "page": 3}, {"tr": "karar almak", "inf": "entschliessen", "praes": "entschliesst", "praet": "entschloss", "perf": "hat entschlossen", "page": 3}, {"tr": "uymak, denk gelmek", "inf": "entsprechen", "praes": "entspricht", "praet": "entsprach", "perf": "hat entsprochen", "page": 3}, {"tr": "ortaya çıkmak, oluşmak", "inf": "entstehen", "praes": "entsteht", "praet": "entstand", "perf": "ist entstanden", "page": 3}, {"tr": "öğrenmek, bilgi edinmek", "inf": "erfahren", "praes": "erfährt", "praet": "erfuhr", "perf": "hat erfahren", "page": 3}, {"tr": "icat etmek", "inf": "erfinden", "praes": "erfindet", "praet": "erfand", "perf": "hat erfunden", "page": 3}, {"tr": "sonuç vermek", "inf": "ergeben", "praes": "ergibt", "praet": "ergab", "perf": "hat ergeben", "page": 3}, {"tr": "almak, elde etmek", "inf": "erhalten", "praes": "erhält", "praet": "erhielt", "perf": "hat erhalten", "page": 3}, {"tr": "tanımak", "inf": "erkennen", "praes": "erkennt", "praet": "erkannte", "perf": "hat erkannt", "page": 3}, {"tr": "görünmek, yayımlanmak", "inf": "erscheinen", "praes": "erscheint", "praet": "erschien", "perf": "ist erschienen", "page": 3}, {"tr": "dayanmak, katlanmak", "inf": "ertragen", "praes": "erträgt", "praet": "ertrug", "perf": "hat ertragen", "page": 4}, {"tr": "edinmek, kazanmak", "inf": "erwerben", "praes": "erwirbt", "praet": "erwarb", "perf": "hat erworben", "page": 4}, {"tr": "eğitmek, yetiştirmek", "inf": "erziehen", "praes": "erzieht", "praet": "erzog", "perf": "hat erzogen", "page": 4}, {"tr": "yemek yemek", "inf": "essen", "praes": "isst", "praet": "ass", "perf": "hat gegessen", "page": 4}, {"tr": "sürmek, gitmek (araçla)", "inf": "fahren", "praes": "fährt", "praet": "fuhr", "perf": "ist gefahren", "page": 4}, {"tr": "düşmek", "inf": "fallen", "praes": "fällt", "praet": "fiel", "perf": "ist gefallen", "page": 4}, {"tr": "yakalamak", "inf": "fangen", "praes": "fängt", "praet": "fing", "perf": "hat gefangen", "page": 4}, {"tr": "bulmak", "inf": "finden", "praes": "findet", "praet": "fand", "perf": "hat gefunden", "page": 4}, {"tr": "uçmak", "inf": "fliegen", "praes": "fliegt", "praet": "flog", "perf": "ist geflogen", "page": 4}, {"tr": "kaçmak", "inf": "fliehen", "praes": "flieht", "praet": "floh", "perf": "ist geflohen", "page": 4}, {"tr": "akmak", "inf": "fliessen", "praes": "fliesst", "praet": "floss", "perf": "ist geflossen", "page": 4}, {"tr": "(hayvanlar için) yemek yemek", "inf": "fressen", "praes": "frisst", "praet": "frass", "perf": "hat gefressen", "page": 4}, {"tr": "üşümek, donmak", "inf": "frieren", "praes": "friert", "praet": "fror", "perf": "hat gefroren", "page": 4}, {"tr": "vermek", "inf": "geben", "praes": "gibt", "praet": "gab", "perf": "hat gegeben", "page": 4}, {"tr": "hoşuna gitmek, beğenmek", "inf": "gefallen", "praes": "gefällt", "praet": "gefiel", "perf": "hat gefallen", "page": 4}, {"tr": "gitmek", "inf": "gehen", "praes": "geht", "praet": "ging", "perf": "ist gegangen", "page": 4}, {"tr": "başarmak", "inf": "gelingen", "praes": "gelingt", "praet": "gelang", "perf": "ist gelungen", "page": 4}, {"tr": "geçerli olmak", "inf": "gelten", "praes": "gilt", "praet": "galt", "perf": "hat gegolten", "page": 4}, {"tr": "tadını çıkarmak", "inf": "geniessen", "praes": "geniesst", "praet": "genoss", "perf": "hat genossen", "page": 4}, {"tr": "düşmek (bir duruma), maruz kalmak", "inf": "geraten", "praes": "gerät", "praet": "geriet", "perf": "ist geraten", "page": 5}, {"tr": "olmak, meydana gelmek", "inf": "geschehen", "praes": "geschieht", "praet": "geschah", "perf": "ist geschehen", "page": 5}, {"tr": "kazanmak", "inf": "gewinnen", "praes": "gewinnt", "praet": "gewann", "perf": "hat gewonnen", "page": 5}, {"tr": "sulamak, dökmek", "inf": "giessen", "praes": "giesst", "praet": "goss", "perf": "hat gegossen", "page": 5}, {"tr": "tutmak, kavramak", "inf": "greifen", "praes": "greift", "praet": "griff", "perf": "hat gegriffen", "page": 5}, {"tr": "sahip olmak", "inf": "haben", "praes": "hat", "praet": "hatte", "perf": "hat gehabt", "page": 5}, {"tr": "tutmak, durmak", "inf": "halten", "praes": "hält", "praet": "hielt", "perf": "hat gehalten", "page": 5}, {"tr": "asılı olmak", "inf": "hängen", "praes": "hängt", "praet": "hing", "perf": "hat gehangen", "page": 5}, {"tr": "kaldırmak", "inf": "heben", "praes": "hebt", "praet": "hob", "perf": "hat gehoben", "page": 5}, {"tr": "adlandırılmak, ismi ... olmak", "inf": "heissen", "praes": "heisst", "praet": "hiess", "perf": "hat geheissen", "page": 5}, {"tr": "yardım etmek", "inf": "helfen", "praes": "hilft", "praet": "half", "perf": "hat geholfen", "page": 5}, {"tr": "vurgulamak", "inf": "hervorheben", "praes": "hebt hervor", "praet": "hob hervor", "perf": "hat hervorgehoben", "page": 5}, {"tr": "geride bırakmak", "inf": "hinterlassen", "praes": "hinterlässt", "praet": "hinterliess", "perf": "hat hinterlassen", "page": 5}, {"tr": "işaret etmek, dikkat çekmek", "inf": "hinweisen", "praes": "weist hin", "praet": "wies hin", "perf": "hat hingewiesen", "page": 5}, {"tr": "tanımak", "inf": "kennen", "praes": "kennt", "praet": "kannte", "perf": "hat gekannt", "page": 5}, {"tr": "çalmak, tınlamak (ses)", "inf": "klingen", "praes": "klingt", "praet": "klang", "perf": "hat geklungen", "page": 5}, {"tr": "-e bilmek (yetenek, imkan", "inf": "können", "praes": "kann", "praet": "konnte", "perf": "hat können/gekonnt", "page": 5}, {"tr": "gelmek", "inf": "kommen", "praes": "kommt", "praet": "kam", "perf": "ist gekommen", "page": 5}, {"tr": "yüklemek, davet etmek", "inf": "laden", "praes": "lädt", "praet": "lud", "perf": "hat geladen", "page": 5}, {"tr": "bırakmak, izin vermek", "inf": "lassen", "praes": "lässt", "praet": "liess", "perf": "hat gelassen", "page": 6}, {"tr": "koşmak, yürümek", "inf": "laufen", "praes": "läuft", "praet": "lief", "perf": "ist gelaufen", "page": 6}, {"tr": "acı çekmek", "inf": "leiden", "praes": "leidet", "praet": "litt", "perf": "hat gelitten", "page": 6}, {"tr": "ödünç vermek", "inf": "leihen", "praes": "leiht", "praet": "lieh", "perf": "hat geliehen", "page": 6}, {"tr": "okumak", "inf": "lesen", "praes": "liest", "praet": "las", "perf": "hat gelesen", "page": 6}, {"tr": "yatmak, uzanmak", "inf": "liegen", "praes": "liegt", "praet": "lag", "perf": "hat gelegen", "page": 6}, {"tr": "yalan söylemek", "inf": "lügen", "praes": "lügt", "praet": "log", "perf": "hat gelogen", "page": 6}, {"tr": "kaçınmak, sakınmak", "inf": "meiden", "praes": "meidet", "praet": "mied", "perf": "hat gemieden", "page": 6}, {"tr": "ölçmek", "inf": "messen", "praes": "misst", "praet": "mass", "perf": "hat gemessen", "page": 6}, {"tr": "sevmek, hoşlanmak", "inf": "mögen", "praes": "mag", "praet": "mochte", "perf": "hat mögen/gemocht", "page": 6}, {"tr": "zorunda olmak", "inf": "müssen", "praes": "muss", "praet": "musste", "perf": "hat müssen/gemusst", "page": 6}, {"tr": "almak", "inf": "nehmen", "praes": "nimmt", "praet": "nahm", "perf": "hat genommen", "page": 6}, {"tr": "adlandırmak, söylemek", "inf": "nennen", "praes": "nennt", "praet": "nannte", "perf": "hat genannt", "page": 6}, {"tr": "ovmak, rendelemek", "inf": "reiben", "praes": "reibt", "praet": "rieb", "perf": "hat gerieben", "page": 6}, {"tr": "ata binmek", "inf": "reiten", "praes": "reitet", "praet": "ritt", "perf": "ist geritten", "page": 6}, {"tr": "koşmak", "inf": "rennen", "praes": "rennt", "praet": "rannte", "perf": "ist gerannt", "page": 6}, {"tr": "kokmak, koklamak", "inf": "riechen", "praes": "riecht", "praet": "roch", "perf": "hat gerochen", "page": 6}, {"tr": "çağırmak", "inf": "rufen", "praes": "ruft", "praet": "rief", "perf": "hat gerufen", "page": 6}, {"tr": "parlamak, görünmek", "inf": "scheinen", "praes": "scheint", "praet": "schien", "perf": "hat geschienen", "page": 6}, {"tr": "itmek", "inf": "schieben", "praes": "schiebt", "praet": "schob", "perf": "hat geschoben", "page": 7}, {"tr": "ateş etmek, vurmak", "inf": "schiessen", "praes": "schiesst", "praet": "schoss", "perf": "hat geschossen", "page": 7}, {"tr": "uyumak", "inf": "schlafen", "praes": "schläft", "praet": "schlief", "perf": "hat geschlafen", "page": 7}, {"tr": "vurmak, dövmek", "inf": "schlagen", "praes": "schlägt", "praet": "schlug", "perf": "hat geschlagen", "page": 7}, {"tr": "sessizce yaklaşmak, sürünmek", "inf": "schleichen", "praes": "schleicht", "praet": "schlich", "perf": "ist geschlichen", "page": 7}, {"tr": "kapatmak", "inf": "schliessen", "praes": "schliesst", "praet": "schloss", "perf": "hat geschlossen", "page": 7}, {"tr": "fırlatmak, atmak", "inf": "schmeissen", "praes": "schmeisst", "praet": "schmiss", "perf": "hat geschmissen", "page": 7}, {"tr": "kesmek", "inf": "schneiden", "praes": "schneidet", "praet": "schnitt", "perf": "hat geschnitten", "page": 7}, {"tr": "yazmak", "inf": "schreiben", "praes": "schreibt", "praet": "schrieb", "perf": "hat geschrieben", "page": 7}, {"tr": "bağırmak", "inf": "schreien", "praes": "schreit", "praet": "schrie", "perf": "hat geschrien", "page": 7}, {"tr": "susmak", "inf": "schweigen", "praes": "schweigt", "praet": "schwieg", "perf": "hat geschwiegen", "page": 7}, {"tr": "yüzmek", "inf": "schwimmen", "praes": "schwimmt", "praet": "schwamm", "perf": "hat/ist geschwommen", "page": 7}, {"tr": "görmek", "inf": "sehen", "praes": "sieht", "praet": "sah", "perf": "hat gesehen", "page": 7}, {"tr": "olmak", "inf": "sein", "praes": "ist", "praet": "war", "perf": "ist gewesen", "page": 7}, {"tr": "göndermek", "inf": "senden", "praes": "sendet", "praet": "sandte/sendete", "perf": "hat gesandt/gesendet", "page": 7}, {"tr": "şarkı söylemek", "inf": "singen", "praes": "singt", "praet": "sang", "perf": "hat gesungen", "page": 7}, {"tr": "batmak, alçalmak", "inf": "sinken", "praes": "sinkt", "praet": "sank", "perf": "ist gesunken", "page": 7}, {"tr": "oturmak", "inf": "sitzen", "praes": "sitzt", "praet": "sass", "perf": "hat gesessen", "page": 7}, {"tr": "konuşmak", "inf": "sprechen", "praes": "spricht", "praet": "sprach", "perf": "hat gesprochen", "page": 7}, {"tr": "zıplamak, atlamak", "inf": "springen", "praes": "springt", "praet": "sprang", "perf": "ist gesprungen", "page": 8}, {"tr": "batmak, sokmak", "inf": "stechen", "praes": "sticht", "praet": "stach", "perf": "hat gestochen", "page": 8}, {"tr": "durmak, ayakta durmak", "inf": "stehen", "praes": "steht", "praet": "stand", "perf": "hat gestanden", "page": 8}, {"tr": "çalmak", "inf": "stehlen", "praes": "stiehlt", "praet": "stahl", "perf": "hat gestohlen", "page": 8}, {"tr": "çıkmak, yükselmek", "inf": "steigen", "praes": "steigt", "praet": "stieg", "perf": "ist gestiegen", "page": 8}, {"tr": "ölmek", "inf": "sterben", "praes": "stirbt", "praet": "starb", "perf": "ist gestorben", "page": 8}, {"tr": "çarpmak, itmek", "inf": "stossen", "praes": "stösst", "praet": "stiess", "perf": "hat gestossen", "page": 8}, {"tr": "boyamak; silmek", "inf": "streichen", "praes": "streicht", "praet": "strich", "perf": "hat gestrichen", "page": 8}, {"tr": "tartışmak, kavga etmek", "inf": "streiten", "praes": "streitet", "praet": "stritt", "perf": "hat gestritten", "page": 8}, {"tr": "taşımak, giymek", "inf": "tragen", "praes": "trägt", "praet": "trug", "perf": "hat getragen", "page": 8}, {"tr": "buluşmak; isabet etmek", "inf": "treffen", "praes": "trifft", "praet": "traf", "perf": "hat getroffen", "page": 8}, {"tr": "tekme atmak; basmak", "inf": "treten", "praes": "tritt", "praet": "trat", "perf": "hat/ist getreten", "page": 8}, {"tr": "içmek", "inf": "trinken", "praes": "trinkt", "praet": "trank", "perf": "hat getrunken", "page": 8}, {"tr": "yapmak", "inf": "tun", "praes": "tut", "praet": "tat", "perf": "hat getan", "page": 8}, {"tr": "bırakmak, devretmek", "inf": "überlassen", "praes": "überlässt", "praet": "überliess", "perf": "hat überlassen", "page": 8}, {"tr": "devralmak, üstlenmek", "inf": "übernehmen", "praes": "übernimmt", "praet": "übernahm", "perf": "hat übernommen", "page": 8}, {"tr": "abartmak", "inf": "übertreiben", "praes": "übertreibt", "praet": "übertrieb", "perf": "hat übertrieben", "page": 8}, {"tr": "kesmek, sözünü bölmek", "inf": "unterbrechen", "praes": "unterbricht", "praet": "unterbrach", "perf": "hat unterbrochen", "page": 8}, {"tr": "sohbet etmek, eğlendirmek", "inf": "unterhalten", "praes": "unterhält", "praet": "unterhielt", "perf": "hat unterhalten", "page": 8}, {"tr": "girişimde bulunmak", "inf": "unternehmen", "praes": "unternimmt", "praet": "unternahm", "perf": "hat unternommen", "page": 9}, {"tr": "ayırt etmek", "inf": "unterscheiden", "praes": "unterscheidet", "praet": "unterschied", "perf": "hat unterschieden", "page": 9}, {"tr": "gizlemek, saklamak", "inf": "verbergen", "praes": "verbirgt", "praet": "verbarg", "perf": "hat verborgen", "page": 9}, {"tr": "yasaklamak", "inf": "verbieten", "praes": "verbietet", "praet": "verbot", "perf": "hat verboten", "page": 9}, {"tr": "bağlamak, birleştirmek", "inf": "verbinden", "praes": "verbindet", "praet": "verband", "perf": "hat verbunden", "page": 9}, {"tr": "(zaman) geçirmek", "inf": "verbringen", "praes": "verbringt", "praet": "verbrachte", "perf": "hat verbracht", "page": 9}, {"tr": "unutmak", "inf": "vergessen", "praes": "vergisst", "praet": "vergass", "perf": "hat vergessen", "page": 9}, {"tr": "karşılaştırmak", "inf": "vergleichen", "praes": "vergleicht", "praet": "verglich", "perf": "hat verglichen", "page": 9}, {"tr": "terk etmek", "inf": "verlassen", "praes": "verlässt", "praet": "verliess", "perf": "hat verlassen", "page": 9}, {"tr": "kaybetmek", "inf": "verlieren", "praes": "verliert", "praet": "verlor", "perf": "hat verloren", "page": 9}, {"tr": "kaçınmak", "inf": "vermeiden", "praes": "vermeidet", "praet": "vermied", "perf": "hat vermieden", "page": 9}, {"tr": "ihanet etmek, ele vermek", "inf": "verraten", "praes": "verrät", "praet": "verriet", "perf": "hat verraten", "page": 9}, {"tr": "ertelemek, kaydırmak", "inf": "verschieben", "praes": "verschiebt", "praet": "verschob", "perf": "hat verschoben", "page": 9}, {"tr": "uyuya kalmak", "inf": "verschlafen", "praes": "verschläft", "praet": "verschlief", "perf": "hat verschlafen", "page": 9}, {"tr": "kaybolmak", "inf": "verschwinden", "praes": "verschwindet", "praet": "verschwand", "perf": "ist verschwunden", "page": 9}, {"tr": "söz vermek", "inf": "versprechen", "praes": "verspricht", "praet": "versprach", "perf": "hat versprochen", "page": 9}, {"tr": "anlamak", "inf": "verstehen", "praes": "versteht", "praet": "verstand", "perf": "hat verstanden", "page": 9}, {"tr": "kovmak, defetmek", "inf": "vertreiben", "praes": "vertreibt", "praet": "vertrieb", "perf": "hat vertrieben", "page": 9}, {"tr": "temsil etmek", "inf": "vertreten", "praes": "vertritt", "praet": "vertrat", "perf": "hat vertreten", "page": 9}, {"tr": "affetmek", "inf": "verzeihen", "praes": "verzeiht", "praet": "verzieh", "perf": "hat verziehen", "page": 10}, {"tr": "niyetinde olmak", "inf": "vorhaben", "praes": "hat vor", "praet": "hatte vor", "perf": "hat vorgehabt", "page": 10}, {"tr": "meydana gelmek, olmak", "inf": "vorkommen", "praes": "kommt vor", "praet": "kam vor", "perf": "ist vorgekommen", "page": 10}, {"tr": "önermek", "inf": "vorschlagen", "praes": "schlägt vor", "praet": "schlug vor", "perf": "hat vorgeschlagen", "page": 10}, {"tr": "sunmak, anlatmak", "inf": "vortragen", "praes": "trägt vor", "praet": "trug vor", "perf": "hat vorgetragen", "page": 10}, {"tr": "büyümek", "inf": "wachsen", "praes": "wächst", "praet": "wuchs", "perf": "ist gewachsen", "page": 10}, {"tr": "algılamak, farkına varmak", "inf": "wahrnehmen", "praes": "nimmt wahr", "praet": "nahm wahr", "perf": "hat wahrgenommen", "page": 10}, {"tr": "yıkamak", "inf": "waschen", "praes": "wäscht", "praet": "wusch", "perf": "hat gewaschen", "page": 10}, {"tr": "iletmek, başkasına vermek", "inf": "weitergeben", "praes": "gibt weiter", "praet": "gab weiter", "perf": "hat weitergegeben", "page": 10}, {"tr": "reklam yapmak, tanıtmak", "inf": "werben", "praes": "wirbt", "praet": "warb", "perf": "hat geworben", "page": 10}, {"tr": "olmak", "inf": "werden", "praes": "wird", "praet": "wurde", "perf": "ist geworden", "page": 10}, {"tr": "fırlatmak, atmak", "inf": "werfen", "praes": "wirft", "praet": "warf", "perf": "hat geworfen", "page": 10}, {"tr": "karşı çıkmak, itiraz etmek", "inf": "widersprechen", "praes": "widerspricht", "praet": "widersprach", "perf": "hat widersprochen", "page": 10}, {"tr": "tartmak", "inf": "wiegen", "praes": "wiegt", "praet": "wog", "perf": "hat gewogen", "page": 10}, {"tr": "bilmek", "inf": "wissen", "praes": "weiss", "praet": "wusste", "perf": "hat gewusst", "page": 10}, {"tr": "istemek", "inf": "wollen", "praes": "will", "praet": "wollte", "perf": "hat wollen/gewollt", "page": 10}, {"tr": "çekmek, taşınmak", "inf": "ziehen", "praes": "zieht", "praet": "zog", "perf": "hat/ist gezogen", "page": 10}, {"tr": "itiraf etmek, kabul etmek", "inf": "zugeben", "praes": "gibt zu", "praet": "gab zu", "perf": "hat zugegeben", "page": 10}, {"tr": "zorlamak", "inf": "zwingen", "praes": "zwingt", "praet": "zwang", "perf": "hat gezwungen", "page": 10}];
+const PAGES = Math.max(...VERBS.map(v=>v.page));
+
+const $ = s => document.querySelector(s);
+const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];} return a; };
+const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---- cevap karşılaştırma ---- */
+const norm = s => s.toLowerCase().replace(/ß/g,'ss').replace(/\s+/g,' ').trim();
+const fold = s => norm(s).replace(/ä/g,'a').replace(/ö/g,'o').replace(/ü/g,'u')
+                         .replace(/ae/g,'a').replace(/oe/g,'o').replace(/ue/g,'u');
+
+// "hat/ist gezogen" -> ["hat gezogen","ist gezogen"];  "bäckt/backt" -> ["bäckt","backt"]
+function variants(ans){
+  let list=[''];
+  for(const tok of ans.split(' ')){
+    const opts = tok.split('/');
+    const nx=[];
+    for(const base of list) for(const o of opts) nx.push(base ? base+' '+o : o);
+    list=nx;
+  }
+  list.push(ans);
+  return [...new Set(list)];
+}
+// 0 = yanlış, 1 = doğru, 2 = kabul edildi ama yazımı farklı (umlaut vb.)
+function grade(typed, ans){
+  if(!typed.trim()) return 0;
+  const v=variants(ans);
+  if(v.some(x=>norm(x)===norm(typed))) return 1;
+  if(v.some(x=>fold(x)===fold(typed))) return 2;
+  return 0;
+}
+
+/* ---- Word'deki 6 sayfa ---- */
+const PAGEDEF = [];
+for(let i=1;i<=PAGES;i++){
+  const list=VERBS.filter(v=>v.page===i);
+  if(list.length) PAGEDEF.push({no:i,list,ilk:list[0].inf,son:list[list.length-1].inf});
+}
+const pageSel=$('#page');
+PAGEDEF.forEach(p=>{
+  const o=document.createElement('option');
+  o.value=p.no; o.textContent=`Sayfa ${p.no}: ${p.ilk} – ${p.son} (${p.list.length} fiil)`;
+  pageSel.appendChild(o);
+});
+{ const o=document.createElement('option');
+  o.value='all'; o.textContent=`Tüm liste (${VERBS.length} fiil)`; pageSel.appendChild(o); }
+
+const LS='b2verbs.v1';
+let store={};
+try{ store=JSON.parse(localStorage.getItem(LS)||'{}'); }catch(e){}
+const save=()=>{ try{ localStorage.setItem(LS,JSON.stringify(store)); }catch(e){} };
+function showStats(){
+  const k=pageSel.value, s=(store.pages||{})[k];
+  $('#stats').textContent = s
+    ? `Bu sayfadaki son sonuç: ${s.ok}/${s.total} doğru · ${s.when}`
+    : 'Bu sayfa için kayıtlı sonuç yok.';
+}
+pageSel.addEventListener('change', showStats);
+showStats();
+
+let Q=null;
+
+function startQuiz(pool, label, key){
+  let per=+$('#per').value;
+  let list=pool.slice();
+  if($('#ord').value==='rnd') list=shuffle(list);
+  if(!per || per>list.length) per=list.length;
+  const pages=[];
+  for(let i=0;i<list.length;i+=per) pages.push(list.slice(i,i+per));
+  Q={pages,pi:0,ok:0,total:list.length*3,wrong:[],label,key,checked:false};
+  $('#bT').textContent=pages.length;
+  $('#setup').classList.add('hidden'); $('#result').classList.add('hidden');
+  $('#quiz').classList.remove('hidden');
+  $('#scT').textContent=Q.total;
+  renderPage();
+}
+
+function renderPage(){
+  const page=Q.pages[Q.pi];
+  Q.offset=Q.pages.slice(0,Q.pi).reduce((s,p)=>s+p.length,0);
+  $('#bno').textContent=Q.pi+1;
+  $('#sc').textContent=Q.ok;
+  $('#pbar').style.width=(Q.pi/Q.pages.length*100)+'%';
+  $('#check').classList.remove('hidden'); $('#check').disabled=false;
+  $('#next').classList.add('hidden'); $('#pageMsg').textContent='';
+  Q.checked=false;
+  $('#list').innerHTML = page.map((v,i)=>`
+    <div class="verb" data-i="${i}">
+      <div class="vhead">
+        <span class="vno">${Q.offset+i+1}.</span>
+        <span class="vinf">${esc(v.inf)}</span>
+        <span class="vtr">${esc(v.tr)}</span>
+      </div>
+      <div class="fields">
+        <div class="f"><label>Präsens (er/sie/es)</label>
+          <input autocapitalize="off" autocorrect="off" spellcheck="false" data-k="praes"></div>
+        <div class="f"><label>Präteritum</label>
+          <input autocapitalize="off" autocorrect="off" spellcheck="false" data-k="praet"></div>
+        <div class="f"><label>Perfekt</label>
+          <input autocapitalize="off" autocorrect="off" spellcheck="false" data-k="perf"></div>
+      </div>
+    </div>`).join('');
+  const inputs=[...$('#list').querySelectorAll('input')];
+  inputs.forEach((inp,ix)=>{
+    inp.addEventListener('keydown',e=>{
+      if(e.key!=='Enter') return;
+      e.preventDefault();
+      if(Q.checked){ $('#next').click(); return; }
+      if(ix+1<inputs.length) inputs[ix+1].focus(); else checkPage();
+    });
+  });
+  inputs[0] && inputs[0].focus();
+  window.scrollTo(0,0);
+}
+
+function checkPage(){
+  if(Q.checked) return;
+  const page=Q.pages[Q.pi];
+  let okCount=0, soft=0;
+  $('#list').querySelectorAll('.verb').forEach(div=>{
+    const v=page[+div.dataset.i];
+    div.querySelectorAll('input').forEach(inp=>{
+      const key=inp.dataset.k, ans=v[key];
+      const r=grade(inp.value,ans);
+      inp.classList.remove('ok','no','warn');
+      inp.disabled=true;
+      const old=inp.parentNode.querySelector('.fix'); if(old) old.remove();
+      if(r===1){ inp.classList.add('ok'); okCount++; }
+      else if(r===2){
+        inp.classList.add('warn'); okCount++; soft++;
+        inp.insertAdjacentHTML('afterend',`<div class="fix warn">yazımı: ${esc(ans)}</div>`);
+      }else{
+        inp.classList.add('no');
+        inp.insertAdjacentHTML('afterend',`<div class="fix">${esc(ans)}</div>`);
+        Q.wrong.push({inf:v.inf,tr:v.tr,key,ans,typed:inp.value.trim()});
+      }
+    });
+  });
+  Q.ok+=okCount; Q.checked=true;
+  $('#sc').textContent=Q.ok;
+  $('#check').classList.add('hidden');
+  $('#next').classList.remove('hidden');
+  $('#next').textContent = (Q.pi+1<Q.pages.length) ? 'Sonraki sayfa →' : 'Sonucu gör →';
+  $('#next').focus();
+  $('#pageMsg').textContent =
+    `Bu sayfa: ${okCount}/${page.length*3}` + (soft?` · ${soft} tanesi umlaut farkıyla kabul edildi`:'');
+}
+
+function nextPage(){
+  Q.pi++;
+  if(Q.pi<Q.pages.length) renderPage(); else finish();
+}
+
+function finish(){
+  $('#quiz').classList.add('hidden'); $('#result').classList.remove('hidden');
+  $('#score').textContent=Q.ok+' / '+Q.total;
+  const pct=Q.total?Math.round(Q.ok/Q.total*100):0;
+  $('#resSub').textContent=`${pct}% doğru · ${Q.label}`;
+  store.pages=store.pages||{};
+  if(Q.key) store.pages[Q.key]={ok:Q.ok,total:Q.total,when:new Date().toLocaleString('tr-TR')};
+  save();
+  const box=$('#wrongBox');
+  if(Q.wrong.length){
+    $('#retry').classList.remove('hidden');
+    const ad={praes:'Präsens',praet:'Präteritum',perf:'Perfekt'};
+    box.innerHTML='<div class="sub" style="margin-top:8px">Yanlışlar ('+Q.wrong.length+')</div>'+
+      '<table><tr><th>Fiil</th><th>Alan</th><th>Senin</th><th>Doğru</th></tr>'+
+      Q.wrong.map(w=>`<tr><td class="i">${esc(w.inf)}<br><span class="vtr">${esc(w.tr)}</span></td>`+
+        `<td>${ad[w.key]}</td><td class="b">${esc(w.typed||'—')}</td><td class="g">${esc(w.ans)}</td></tr>`).join('')+
+      '</table>';
+  }else{
+    $('#retry').classList.add('hidden');
+    box.innerHTML='<div class="sub">Tek hata yok. 👏</div>';
+  }
+}
+
+function currentPool(){
+  const k=pageSel.value;
+  if(k==='all') return {pool:VERBS, label:'Tüm liste', key:'all'};
+  const p=PAGEDEF.find(x=>String(x.no)===k);
+  return {pool:p.list, label:`Sayfa ${p.no} (${p.ilk} – ${p.son})`, key:k};
+}
+function startSelected(){
+  const c=currentPool();
+  $('#pno').textContent = pageSel.value==='all' ? '—' : pageSel.value;
+  startQuiz(c.pool, c.label, c.key);
+}
+$('#start').onclick=startSelected;
+$('#check').onclick=checkPage;
+$('#next').onclick=nextPage;
+$('#quit').onclick=()=>{ Q.total=Q.ok?Q.total:0; finish(); };
+$('#again').onclick=startSelected;
+$('#retry').onclick=()=>{
+  const seen=new Set(), pool=[];
+  for(const w of Q.wrong){ if(!seen.has(w.inf)){ seen.add(w.inf); pool.push(VERBS.find(v=>v.inf===w.inf)); } }
+  startQuiz(pool, Q.label+' · yanlışlar', null);
+};
+$('#back').onclick=()=>{ $('#result').classList.add('hidden'); $('#setup').classList.remove('hidden'); showStats(); };
+</script>
+</body>
+</html>
